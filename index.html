@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ahmet Topçu · Projects</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0B1620;color:#F5EBD8;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 18px 30px}
+h1{font:400 32px/1.2 Georgia,serif}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:16px}
+header p,.sub{color:#B5C2C4}
+header a{color:#FFD38A;text-decoration:none;font-size:14px}
+.scene{position:relative;aspect-ratio:3/2;border-radius:16px;overflow:hidden;border:1px solid #27505A}
+.room{position:absolute;inset:0;container-type:inline-size}
+.bg{position:absolute;inset:0;width:100%;height:100%;filter:brightness(.72);transition:filter .7s}
+.woke .bg{filter:brightness(1.02)}
+.cat{position:absolute;transform:translateX(-50%);pointer-events:none;filter:drop-shadow(0 8px 10px rgba(0,0,0,.6))}
+#sleep{animation:br 4.2s ease-in-out infinite}
+#sleep,#stretch{transform-origin:50% 100%}
+@keyframes br{50%{scale:1.015 1.05}}
+.prop{position:absolute;transform:translateX(-50%);display:block;text-decoration:none;color:#F5EBD8;outline:none}
+.prop img{display:block;width:100%;filter:brightness(.88) drop-shadow(0 10px 12px rgba(0,0,0,.65));transition:filter .25s,transform .25s;transform-origin:50% 100%}
+.prop:hover img,.prop:focus-visible img{filter:brightness(1.1) drop-shadow(0 0 14px rgba(255,211,138,.75));transform:scale(1.04)}
+.prop.go img{filter:brightness(1.1) drop-shadow(0 0 16px rgba(255,211,138,.85));animation:hop .5s ease 2}
+@keyframes hop{40%{transform:scale(1.07) translateY(-4%)}}
+.tag{position:absolute;top:100%;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap;padding-top:.4cqw;line-height:1.25;text-shadow:0 1px 3px #000,0 0 10px #000}
+.tag b{display:block;font:600 max(12px,1.5cqw)/1.3 Georgia,serif;color:#FFE2AD}
+.tag small{display:block;font-size:max(11px,1.05cqw)}
+.bit{position:absolute;pointer-events:none;width:1.4cqw;height:1.4cqw;animation:fly .8s ease-out forwards}
+@keyframes fly{to{translate:var(--x) var(--y);rotate:200deg;opacity:0}}
+.puff,.zz{position:absolute;pointer-events:none;z-index:2000}
+.puff{width:1.1cqw;height:1.1cqw;border:max(1px,.18cqw) solid #FFE2AD;border-radius:50%;animation:puff .7s ease-out forwards}
+@keyframes puff{from{opacity:.9;scale:.5}to{opacity:0;scale:1.8;translate:var(--x) -1cqw}}
+.zz{font:italic 700 2.4cqw Georgia,serif;color:#FFE2AD;opacity:0;animation:zz 3s ease-out infinite;text-shadow:0 1px 4px #000}
+.zz:nth-of-type(2){animation-delay:1s}.zz:nth-of-type(3){animation-delay:2s}
+@keyframes zz{20%{opacity:.95}to{opacity:0;translate:3cqw -7cqw;scale:1.5}}
+.woke .zz{display:none}
+.sub{text-align:center;margin-top:14px;min-height:24px}
+@media (max-width:720px){
+ .wrap{padding:16px 8px}
+ h1{font-size:26px}
+ /* phone: crop the empty sides of the room so the objects are bigger */
+ .scene{aspect-ratio:1440/1160;background:#160d09}
+ .room{left:-2.78%;right:auto;bottom:auto;width:112.5%;aspect-ratio:3/2}
+ .tag small{display:none}
+ .prop-mail .tag{top:auto;bottom:100%}
+ .prop-food .tag{transform:translateX(-62%)}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div><h1>Ahmet Topçu</h1><p>Data analyst and team lead · Istanbul</p></div>
+ <a href="https://www.linkedin.com/in/amerttopcu">LinkedIn</a>
+</header>
+<main id="lab">
+ <div class="scene"><div class="room" id="room">
+  <img class="bg" src="assets/lab.jpg" alt="A night laboratory with a view of Istanbul.">
+  <img class="cat" id="sleep" src="assets/cat-sleep.png" alt="A sleeping cat.">
+  <img class="cat" id="stretch" src="assets/cat-stretch.png" alt="" hidden>
+  <span class="zz" style="left:60%;bottom:26%">z</span><span class="zz" style="left:60%;bottom:26%">z</span><span class="zz" style="left:60%;bottom:26%">z</span>
+  <canvas class="cat" id="walk" width="432" height="336" hidden></canvas>
+ </div></div>
+ <p class="sub" id="sub">Pick something. The cat will take you there. A napping app may ask you to wake it; give it a minute.</p>
+</main>
+</div>
+<script>
+// Places are pixels of the 1620x1080 room: x = centre, y = bottom edge.
+// A new project = one image in assets/ and one entry here.
+const PROJECTS=[
+ {name:"Email assistant",what:"Check AI replies before sending",url:"https://ai-operations-agent-zj6.streamlit.app",
+  img:"prop-mail",x:245,y:830,w:170,cat:[520,860],look:0,bit:["#F1E6CC","2px"]},
+ {name:"MentalCamp",what:"Timed reasoning tests, in Turkish",url:"https://mentalcamp.com.tr",
+  img:"prop-puzzle",x:515,y:1010,w:220,cat:[800,1010],look:5,bit:["#E4572E","3px"]},
+ {name:"Demand Desk",what:"Plan next week's orders",url:"https://supply-chain-ai-assistant.streamlit.app",
+  img:"prop-food",x:1300,y:965,w:170,cat:[1035,975],look:4,bit:["#B9772F","50%"]}
+];
+const START=[900,965], SPEED=172, CYCLE=.75, N=18; // room pixels per second, seconds per step
+const $=s=>document.querySelector(s), lab=$("#lab"), room=$("#room"), sub=$("#sub"), note=sub.textContent;
+const sleep=$("#sleep"), stretch=$("#stretch"), walk=$("#walk"), pen=walk.getContext("2d");
+const px=v=>v/16.2+"%", py=v=>v/10.8+"%";
+let busy=false, timers=[], raf=0;
+const face=(el,left)=>el.style.transform=left?"translateX(-50%) scaleX(-1)":"";
+
+// put a cat image with its floor point at [x,y]; w = width in room pixels, under = empty space below the feet
+function place(el,[x,y],w,under=0){el.style.left=px(x);el.style.bottom=py(1080-y-under);el.style.width=px(w);el.style.zIndex=Math.round(y);}
+
+// 6 per row: 18 pictures of one step, then 6 of the head lowering (made from walker.js by yuruyus.py)
+const sheet=new Image(), calm=matchMedia("(prefers-reduced-motion:reduce)");
+if(!calm.matches)sheet.src="assets/walk.webp";
+
+function reset(){
+ timers.forEach(clearTimeout);cancelAnimationFrame(raf);[sleep,stretch].forEach(c=>c.getAnimations().forEach(x=>x instanceof CSSAnimation||x.cancel()));busy=false;lab.classList.remove("woke");sub.textContent=note;
+ stretch.hidden=walk.hidden=true;sleep.hidden=false;place(sleep,START,375);
+ document.querySelectorAll(".prop").forEach(p=>p.classList.remove("go"));
+}
+function burst(p){
+ for(let i=0;i<7;i++){const b=document.createElement("i");b.className="bit";
+  b.style.cssText=`left:${px(p.x)};bottom:${py(1080-p.y+120)};z-index:2000;background:${p.bit[0]};border-radius:${p.bit[1]}`;
+  b.style.setProperty("--x",(i-3)*2.2+"cqw");b.style.setProperty("--y",-(3+(i%3)*2)+"cqw");
+  room.append(b);setTimeout(()=>b.remove(),850);}
+}
+function picture(i){pen.clearRect(0,0,432,336);pen.drawImage(sheet,i%6*432,(i/6|0)*336,432,336,0,0,432,336);}
+// waking: a short stir, then a long stretch (the stretching cat is drawn facing left)
+function wake(left){
+ const flip=left?1:-1, pose=(x,y)=>({transform:`translateX(-50%) scale(${flip*x},${y})`});
+ sleep.animate([{scale:"1 1"},{scale:"1.05 .9"},{scale:".96 1.1"}],{duration:260,easing:"ease-in-out",fill:"forwards"}).onfinish=function(){this.cancel();
+  if(!busy)return;sleep.hidden=true;stretch.hidden=false;
+  stretch.animate([pose(.78,1.14),{...pose(1.09,.9),offset:.45},{...pose(1.07,.93),offset:.75},pose(.98,1.03)],{duration:850,easing:"ease-in-out",fill:"forwards"});};
+}
+// little head dips, with a puff of air at the nose
+function sniff(p,left){
+ const low=Math.max(2,p.look), dips=[0,1,0,1,0,0,2,2];let n=0;
+ timers.push(setInterval(()=>{
+  picture(18+low-dips[n%dips.length]);
+  if(n%4===1){const b=document.createElement("i");b.className="puff";
+   b.style.cssText=`left:${px(p.cat[0]+(left?-170:170))};bottom:${py(1080-p.cat[1]+205-low*14)};--x:${left?-2:2}cqw`;
+   room.append(b);setTimeout(()=>b.remove(),700);}
+  n++;},120));
+}
+function arrive(p,a,left){
+ // stop, turn the head to the object, then open it
+ stretch.hidden=true;
+ if(sheet.naturalWidth){walk.hidden=false;face(walk,left);place(walk,p.cat,403,27);
+  for(let n=0;n<=p.look;n++)timers.push(setTimeout(()=>picture(18+n),n*55));
+  timers.push(setTimeout(()=>sniff(p,left),350));}
+ timers.push(setTimeout(()=>{a.classList.add("go");burst(p);},350));
+ // if the visitor stops the loading, wake the page up again after a while
+ timers.push(setTimeout(()=>{sub.textContent=`Sniffing out ${p.name}…`;location.href=p.url;timers.push(setTimeout(reset,40000));},900));
+}
+function go(p,a){
+ busy=true;lab.classList.add("woke");sub.textContent=`Opening ${p.name}…`;
+ const [x0,y0]=START,[x1,y1]=p.cat,left=x1<x0;
+ place(stretch,START,390);wake(left);
+ const link=document.createElement("link");link.rel="preconnect";link.href=new URL(p.url,location).origin;document.head.append(link);
+ timers=[setTimeout(()=>{
+  if(!sheet.naturalWidth){arrive(p,a,left);return;}
+  stretch.hidden=true;walk.hidden=false;face(walk,left);
+  const time=Math.hypot(x1-x0,y1-y0)/SPEED,began=performance.now();
+  (function step(now){
+   const t=Math.max(0,(now-began)/1000),k=Math.min(1,t/time);
+   const i=Math.floor(t/CYCLE*N)%N;
+   picture(i);
+   place(walk,[x0+(x1-x0)*k,y0+(y1-y0)*k],403,27);
+   if(k<1)raf=requestAnimationFrame(step);else arrive(p,a,left);
+  })(began);
+ },1150)];
+}
+PROJECTS.forEach(p=>{
+ const a=document.createElement("a");a.className="prop "+p.img;a.href=p.url;
+ a.style.cssText=`left:${px(p.x)};bottom:${py(1080-p.y)};width:${px(p.w)};z-index:${p.y}`;
+ a.innerHTML=`<img src="assets/${p.img}.png" alt=""><span class="tag"><b>${p.name}</b><small>${p.what}</small></span>`;
+ a.onclick=e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey)return;           // "open in a new tab" keeps working
+  if(busy){reset();return;}                             // second tap: open that one at once
+  if(calm.matches||(!sheet.src&&(sheet.src="assets/walk.webp")))return;
+  e.preventDefault();go(p,a);
+ };
+ room.append(a);
+});
+reset();
+addEventListener("pageshow",e=>{if(e.persisted)reset();});
+</script>
+</body>
+</html>
