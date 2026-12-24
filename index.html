@@ -37,6 +37,10 @@ header a{color:#FFD38A;text-decoration:none;font-size:14px}
 .zz:nth-of-type(2){animation-delay:1s}.zz:nth-of-type(3){animation-delay:2s}
 @keyframes zz{20%{opacity:.95}to{opacity:0;translate:3cqw -7cqw;scale:1.5}}
 .woke .zz{display:none}
+.soon{position:absolute;transform:translateX(-50%)}
+.soon img{display:block;width:100%;opacity:.38;filter:grayscale(.45) brightness(.9) drop-shadow(0 8px 10px rgba(0,0,0,.6))}
+.soon small{position:absolute;top:100%;left:50%;transform:translateX(-50%);font:italic max(11px,1.1cqw)/1.6 Georgia,serif;color:#B5C2C4;text-shadow:0 1px 3px #000,0 0 8px #000}
+.soon-mat small{left:36%}
 .sub{text-align:center;margin-top:14px;min-height:24px}
 @media (max-width:720px){
  .wrap{padding:16px 8px}
@@ -47,6 +51,7 @@ header a{color:#FFD38A;text-decoration:none;font-size:14px}
  .tag small{display:none}
  .prop-mail .tag{top:auto;bottom:100%}
  .prop-food .tag{transform:translateX(-62%)}
+ .soon small{top:auto;bottom:100%}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -79,6 +84,8 @@ const PROJECTS=[
  {name:"Demand Desk",what:"Plan next week's orders",url:"https://supply-chain-ai-assistant.streamlit.app",
   img:"prop-food",x:1300,y:965,w:170,cat:[1035,975],look:4,bit:["#B9772F","50%"]}
 ];
+// planned work: faded, unnamed, not clickable
+const SOON=[{img:"soon-mat",x:710,y:775,w:190},{img:"soon-radar",x:505,y:775,w:140}];
 const START=[900,965], SPEED=172, CYCLE=.75, N=18; // room pixels per second, seconds per step
 const $=s=>document.querySelector(s), lab=$("#lab"), room=$("#room"), sub=$("#sub"), note=sub.textContent;
 const sleep=$("#sleep"), stretch=$("#stretch"), walk=$("#walk"), pen=walk.getContext("2d");
@@ -161,6 +168,12 @@ PROJECTS.forEach(p=>{
   e.preventDefault();go(p,a);
  };
  room.append(a);
+});
+SOON.forEach(s=>{
+ const d=document.createElement("div");d.className="soon "+s.img;
+ d.style.cssText=`left:${px(s.x)};bottom:${py(1080-s.y)};width:${px(s.w)};z-index:${s.y}`;
+ d.innerHTML=`<img src="assets/${s.img}.svg" alt=""><small>Soon</small>`;
+ room.append(d);
 });
 reset();
 addEventListener("pageshow",e=>{if(e.persisted)reset();});
